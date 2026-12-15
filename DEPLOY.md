@@ -132,9 +132,9 @@ In Redirects/Rewrites aggiungi **Source** `/*`, **Destination** `/index.html`, *
 
 1. Usa il [render.yaml](render.yaml) nella radice di main. Da Dashboard scegli New → Blueprint e collega il repository. Per una verifica opzionale con Render CLI compatibile usa `render blueprints validate render.yaml`.
 2. Esamina il piano delle tre risorse. Database e API devono risultare Free a Francoforte, il sito statico deve usare runtime static. Il campo staticPublishPath è relativo a frontend. Se il database Free del workspace è già occupato interrompi l'operazione.
-3. Il riferimento fromDatabase usa connectionString, i due generateValue creano segreti distinti. I campi sync: false vengono richiesti durante la creazione. Se gli URL non sono ancora noti inserisci gli indirizzi provvisori riservati `https://frontend.example.invalid` e `https://api.example.invalid/api`. Non sono servizi reali. I nomi delle risorse non garantiscono gli URL definitivi.
+3. La Blueprint collega il database e genera due chiavi JWT distinte. Inserisci FRONTEND_URL e DEMO_ACADEMY_PASSWORD. VITE_API_URL è già impostata su https://academy-api-mattia-dolzan.onrender.com/api in render.yaml.
 4. Inserisci DEMO_ACADEMY_PASSWORD fra i valori richiesti e applica la Blueprint solo dopo aver verificato i piani. Il seed è già attivo. Dopo la verifica imposta SEED_DEMO_DATA=false anche in render.yaml per le sincronizzazioni successive. Cambiare il segreto dopo il primo seed non aggiorna le password degli account esistenti.
-5. Inserisci i due URL reali come al punto 4.6. I valori sync: false si aggiornano dal Dashboard dei rispettivi servizi. Ricompila il sito e verifica il login. Non lasciare i segnaposto.
+5. Controlla FRONTEND_URL nel Web Service. Se il dominio API cambia aggiorna render.yaml, sincronizza la Blueprint e ricompila il sito. Per un sito creato manualmente imposta VITE_API_URL in Environment e ricompila.
 
 La convalida dello schema verifica la struttura del file. Disponibilità dei nomi, quote, costi e autorizzazioni si verificano nella Dashboard al momento della creazione. [Specifica ufficiale Blueprint](https://render.com/docs/blueprint-spec) e [schema JSON](https://render.com/schema/render.yaml.json).
 

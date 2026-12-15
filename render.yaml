@@ -53,7 +53,7 @@ services:
       - key: NODE_VERSION
         value: "24"
       - key: VITE_API_URL
-        sync: false
+        value: https://academy-api-mattia-dolzan.onrender.com/api
     routes:
       - type: rewrite
         source: /*
