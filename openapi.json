@@ -1,0 +1,3358 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Academy aziendale",
+    "description": "Eseguire POST /api/utenti/login e incollare access_token in Authorize senza prefisso. Usare refresh_token nel corpo di refresh o logout. Dopo il rinnovo sostituire entrambi i token.",
+    "version": "0.1.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Sviluppo locale"
+    },
+    {
+      "url": "https://{host}",
+      "description": "Render (sostituire host con il dominio assegnato)",
+      "variables": {
+        "host": {
+          "default": "api.example.invalid"
+        }
+      }
+    }
+  ],
+  "paths": {
+    "/api/utenti/login": {
+      "post": {
+        "summary": "Login",
+        "operationId": "login_api_utenti_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              },
+              "example": {
+                "email": "academy@example.com",
+                "password": "Academy123!"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResult"
+                },
+                "example": {
+                  "access_token": "JWT_ACCESS_TOKEN",
+                  "refresh_token": "JWT_REFRESH_TOKEN",
+                  "token_type": "bearer",
+                  "expires_in": 900,
+                  "user": {
+                    "id": 1,
+                    "nome": "Elena",
+                    "cognome": "Villa",
+                    "email": "academy@example.com",
+                    "ruolo": "REFERENTE_ACADEMY"
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenziali non valide",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Credenziali non valide"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origine non consentita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Origine non consentita"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Autenticazione e utenti"
+        ]
+      }
+    },
+    "/api/utenti/refresh": {
+      "post": {
+        "summary": "Refresh",
+        "operationId": "refresh_api_utenti_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              },
+              "example": {
+                "refresh_token": "JWT_REFRESH_TOKEN"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPair"
+                },
+                "example": {
+                  "access_token": "JWT_ACCESS_TOKEN",
+                  "refresh_token": "JWT_REFRESH_TOKEN",
+                  "token_type": "bearer",
+                  "expires_in": 900
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh token scaduto, revocato o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Refresh token scaduto, revocato o non valido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origine non consentita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Origine non consentita"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Autenticazione e utenti"
+        ]
+      }
+    },
+    "/api/utenti/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "me_api_utenti_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "example": {
+                  "id": 1,
+                  "nome": "Elena",
+                  "cognome": "Villa",
+                  "email": "academy@example.com",
+                  "ruolo": "REFERENTE_ACADEMY"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "tags": [
+          "Autenticazione e utenti"
+        ]
+      }
+    },
+    "/api/utenti/logout": {
+      "post": {
+        "summary": "Logout",
+        "operationId": "logout_api_utenti_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshRequest"
+              },
+              "example": {
+                "refresh_token": "JWT_REFRESH_TOKEN"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Refresh token scaduto, revocato o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Refresh token scaduto, revocato o non valido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origine non consentita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Origine non consentita"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Autenticazione e utenti"
+        ]
+      }
+    },
+    "/api/utenti/signup": {
+      "post": {
+        "tags": [
+          "Autenticazione e utenti"
+        ],
+        "summary": "Registrazione autonoma",
+        "description": "Accesso pubblico. Crea un DIPENDENTE senza aprire una sessione.\nIl campo ruolo è vietato. Dopo la registrazione usare POST /api/utenti/login.",
+        "operationId": "signup_api_utenti_signup_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Signup"
+              },
+              "example": {
+                "nome": "Sara",
+                "cognome": "Prova",
+                "email": "sara.signup@example.com",
+                "password": "SoloTest123!"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "example": {
+                  "id": 9,
+                  "nome": "Sara",
+                  "cognome": "Prova",
+                  "email": "sara.signup@example.com",
+                  "ruolo": "DIPENDENTE"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email già registrata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Email già registrata"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origine non consentita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Origine non consentita"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/utenti/register": {
+      "post": {
+        "summary": "Creazione utente riservata al referente",
+        "operationId": "registra_api_utenti_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Register"
+              },
+              "example": {
+                "nome": "Sara",
+                "cognome": "Prova",
+                "email": "sara.admin@example.com",
+                "password": "SoloTest123!",
+                "ruolo": "DIPENDENTE"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "example": {
+                  "id": 9,
+                  "nome": "Sara",
+                  "cognome": "Prova",
+                  "email": "sara.admin@example.com",
+                  "ruolo": "DIPENDENTE"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email già registrata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Email già registrata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "tags": [
+          "Autenticazione e utenti"
+        ]
+      }
+    },
+    "/api/dipendenti": {
+      "get": {
+        "summary": "Dipendenti",
+        "operationId": "dipendenti_api_dipendenti_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Person"
+                  },
+                  "type": "array",
+                  "title": "Response Dipendenti Api Dipendenti Get"
+                },
+                "example": [
+                  {
+                    "id": 3,
+                    "nome": "Mario",
+                    "cognome": "Rossi",
+                    "email": "mario.rossi@example.com",
+                    "ruolo": "DIPENDENTE"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "tags": [
+          "Dipendenti"
+        ]
+      }
+    },
+    "/api/dipendenti/{id}": {
+      "get": {
+        "summary": "Dipendente",
+        "operationId": "dipendente_api_dipendenti__id__get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                },
+                "example": {
+                  "id": 3,
+                  "nome": "Mario",
+                  "cognome": "Rossi",
+                  "email": "mario.rossi@example.com",
+                  "ruolo": "DIPENDENTE"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dipendenti"
+        ]
+      }
+    },
+    "/api/corsi": {
+      "get": {
+        "summary": "Corsi",
+        "operationId": "corsi_api_corsi_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "name": "attivo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Attivo"
+            }
+          },
+          {
+            "name": "ricerca",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ricerca"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CourseOut"
+                  },
+                  "title": "Response Corsi Api Corsi Get"
+                },
+                "example": [
+                  {
+                    "titolo": "Laboratorio Swagger",
+                    "descrizione": "Prova delle API aziendali.",
+                    "categoria": "Laboratorio API",
+                    "durata_ore": "2.00",
+                    "obbligatorio": false,
+                    "attivo": true,
+                    "id": 11
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalogo corsi"
+        ]
+      },
+      "post": {
+        "summary": "Crea Corso",
+        "operationId": "crea_corso_api_corsi_post",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseCreate"
+              },
+              "example": {
+                "titolo": "Laboratorio Swagger",
+                "descrizione": "Prova delle API aziendali.",
+                "categoria": "Laboratorio API",
+                "durata_ore": 2,
+                "obbligatorio": false,
+                "attivo": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseOut"
+                },
+                "example": {
+                  "titolo": "Laboratorio Swagger",
+                  "descrizione": "Prova delle API aziendali.",
+                  "categoria": "Laboratorio API",
+                  "durata_ore": "2.00",
+                  "obbligatorio": false,
+                  "attivo": true,
+                  "id": 11
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalogo corsi"
+        ]
+      }
+    },
+    "/api/corsi/{id}": {
+      "get": {
+        "summary": "Corso",
+        "operationId": "corso_api_corsi__id__get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseOut"
+                },
+                "example": {
+                  "titolo": "Laboratorio Swagger",
+                  "descrizione": "Prova delle API aziendali.",
+                  "categoria": "Laboratorio API",
+                  "durata_ore": "2.00",
+                  "obbligatorio": false,
+                  "attivo": true,
+                  "id": 11
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalogo corsi"
+        ]
+      },
+      "put": {
+        "summary": "Modifica Corso",
+        "operationId": "modifica_corso_api_corsi__id__put",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CourseEdit"
+              },
+              "example": {
+                "titolo": "Laboratorio Swagger",
+                "descrizione": "Prova delle API aziendali.",
+                "categoria": "Laboratorio API",
+                "durata_ore": 3.5,
+                "obbligatorio": false,
+                "attivo": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseOut"
+                },
+                "example": {
+                  "titolo": "Laboratorio Swagger",
+                  "descrizione": "Prova delle API aziendali.",
+                  "categoria": "Laboratorio API",
+                  "durata_ore": "3.50",
+                  "obbligatorio": false,
+                  "attivo": true,
+                  "id": 11
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalogo corsi"
+        ]
+      },
+      "delete": {
+        "summary": "Elimina",
+        "operationId": "elimina_api_corsi__id__delete",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dati in conflitto con un record esistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Dati in conflitto con un record esistente"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalogo corsi"
+        ]
+      }
+    },
+    "/api/corsi/{id}/disattiva": {
+      "put": {
+        "summary": "Disattiva",
+        "operationId": "disattiva_api_corsi__id__disattiva_put",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseOut"
+                },
+                "example": {
+                  "titolo": "Laboratorio Swagger",
+                  "descrizione": "Prova delle API aziendali.",
+                  "categoria": "Laboratorio API",
+                  "durata_ore": "2.00",
+                  "obbligatorio": false,
+                  "attivo": false,
+                  "id": 11
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Catalogo corsi"
+        ]
+      }
+    },
+    "/api/assegnazioni-corsi": {
+      "get": {
+        "summary": "Assegnazioni",
+        "operationId": "assegnazioni_api_assegnazioni_corsi_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "stato",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ASSEGNATO",
+                    "COMPLETATO",
+                    "SCADUTO",
+                    "ANNULLATO"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stato"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "name": "corsoId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Corsoid"
+            }
+          },
+          {
+            "name": "dipendenteId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dipendenteid"
+            }
+          },
+          {
+            "name": "scadenzaDa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scadenzada"
+            }
+          },
+          {
+            "name": "scadenzaA",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scadenzaa"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignmentOut"
+                  },
+                  "title": "Response Assegnazioni Api Assegnazioni Corsi Get"
+                },
+                "example": [
+                  {
+                    "corso_id": 11,
+                    "dipendente_id": 3,
+                    "data_assegnazione": "2026-12-15",
+                    "data_scadenza": "2026-12-29",
+                    "id": 45,
+                    "stato": "ASSEGNATO",
+                    "giorni": 14,
+                    "data_completamento": null,
+                    "dipendente": {
+                      "id": 3,
+                      "nome": "Mario",
+                      "cognome": "Rossi",
+                      "email": "mario.rossi@example.com",
+                      "ruolo": "DIPENDENTE"
+                    },
+                    "corso": {
+                      "titolo": "Laboratorio Swagger",
+                      "descrizione": "Prova delle API aziendali.",
+                      "categoria": "Laboratorio API",
+                      "durata_ore": "2.00",
+                      "obbligatorio": false,
+                      "attivo": true,
+                      "id": 11
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Assegnazioni"
+        ]
+      },
+      "post": {
+        "summary": "Assegna",
+        "operationId": "assegna_api_assegnazioni_corsi_post",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentCreate"
+              },
+              "example": {
+                "corso_id": 11,
+                "dipendente_id": 3,
+                "data_assegnazione": "2026-12-15",
+                "data_scadenza": "2026-12-29"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentOut"
+                },
+                "example": {
+                  "corso_id": 11,
+                  "dipendente_id": 3,
+                  "data_assegnazione": "2026-12-15",
+                  "data_scadenza": "2026-12-29",
+                  "id": 45,
+                  "stato": "ASSEGNATO",
+                  "giorni": 14,
+                  "data_completamento": null,
+                  "dipendente": {
+                    "id": 3,
+                    "nome": "Mario",
+                    "cognome": "Rossi",
+                    "email": "mario.rossi@example.com",
+                    "ruolo": "DIPENDENTE"
+                  },
+                  "corso": {
+                    "titolo": "Laboratorio Swagger",
+                    "descrizione": "Prova delle API aziendali.",
+                    "categoria": "Laboratorio API",
+                    "durata_ore": "2.00",
+                    "obbligatorio": false,
+                    "attivo": true,
+                    "id": 11
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dati in conflitto con un record esistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Dati in conflitto con un record esistente"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Assegnazioni"
+        ]
+      }
+    },
+    "/api/assegnazioni-corsi/{id}": {
+      "get": {
+        "summary": "Dettaglio",
+        "operationId": "dettaglio_api_assegnazioni_corsi__id__get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentOut"
+                },
+                "example": {
+                  "corso_id": 11,
+                  "dipendente_id": 3,
+                  "data_assegnazione": "2026-12-15",
+                  "data_scadenza": "2026-12-29",
+                  "id": 45,
+                  "stato": "ASSEGNATO",
+                  "giorni": 14,
+                  "data_completamento": null,
+                  "dipendente": {
+                    "id": 3,
+                    "nome": "Mario",
+                    "cognome": "Rossi",
+                    "email": "mario.rossi@example.com",
+                    "ruolo": "DIPENDENTE"
+                  },
+                  "corso": {
+                    "titolo": "Laboratorio Swagger",
+                    "descrizione": "Prova delle API aziendali.",
+                    "categoria": "Laboratorio API",
+                    "durata_ore": "2.00",
+                    "obbligatorio": false,
+                    "attivo": true,
+                    "id": 11
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Assegnazioni"
+        ]
+      },
+      "put": {
+        "summary": "Modifica",
+        "operationId": "modifica_api_assegnazioni_corsi__id__put",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentEdit"
+              },
+              "example": {
+                "corso_id": 11,
+                "dipendente_id": 3,
+                "data_assegnazione": "2026-12-15",
+                "data_scadenza": "2027-01-05"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentOut"
+                },
+                "example": {
+                  "corso_id": 11,
+                  "dipendente_id": 3,
+                  "data_assegnazione": "2026-12-15",
+                  "data_scadenza": "2027-01-05",
+                  "id": 45,
+                  "stato": "ASSEGNATO",
+                  "giorni": 21,
+                  "data_completamento": null,
+                  "dipendente": {
+                    "id": 3,
+                    "nome": "Mario",
+                    "cognome": "Rossi",
+                    "email": "mario.rossi@example.com",
+                    "ruolo": "DIPENDENTE"
+                  },
+                  "corso": {
+                    "titolo": "Laboratorio Swagger",
+                    "descrizione": "Prova delle API aziendali.",
+                    "categoria": "Laboratorio API",
+                    "durata_ore": "2.00",
+                    "obbligatorio": false,
+                    "attivo": true,
+                    "id": 11
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dati in conflitto con un record esistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Dati in conflitto con un record esistente"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Assegnazioni"
+        ]
+      }
+    },
+    "/api/assegnazioni-corsi/{id}/annulla": {
+      "put": {
+        "summary": "Annulla",
+        "operationId": "annulla_api_assegnazioni_corsi__id__annulla_put",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentOut"
+                },
+                "example": {
+                  "corso_id": 11,
+                  "dipendente_id": 3,
+                  "data_assegnazione": "2026-12-15",
+                  "data_scadenza": "2026-12-29",
+                  "id": 45,
+                  "stato": "ANNULLATO",
+                  "giorni": 14,
+                  "data_completamento": null,
+                  "dipendente": {
+                    "id": 3,
+                    "nome": "Mario",
+                    "cognome": "Rossi",
+                    "email": "mario.rossi@example.com",
+                    "ruolo": "DIPENDENTE"
+                  },
+                  "corso": {
+                    "titolo": "Laboratorio Swagger",
+                    "descrizione": "Prova delle API aziendali.",
+                    "categoria": "Laboratorio API",
+                    "durata_ore": "2.00",
+                    "obbligatorio": false,
+                    "attivo": true,
+                    "id": 11
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dati in conflitto con un record esistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Dati in conflitto con un record esistente"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Assegnazioni"
+        ]
+      }
+    },
+    "/api/assegnazioni-corsi/{id}/completa": {
+      "put": {
+        "summary": "Completa",
+        "operationId": "completa_api_assegnazioni_corsi__id__completa_put",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentOut"
+                },
+                "example": {
+                  "corso_id": 11,
+                  "dipendente_id": 3,
+                  "data_assegnazione": "2026-12-15",
+                  "data_scadenza": "2026-12-29",
+                  "id": 45,
+                  "stato": "COMPLETATO",
+                  "giorni": 14,
+                  "data_completamento": "2026-12-15",
+                  "dipendente": {
+                    "id": 3,
+                    "nome": "Mario",
+                    "cognome": "Rossi",
+                    "email": "mario.rossi@example.com",
+                    "ruolo": "DIPENDENTE"
+                  },
+                  "corso": {
+                    "titolo": "Laboratorio Swagger",
+                    "descrizione": "Prova delle API aziendali.",
+                    "categoria": "Laboratorio API",
+                    "durata_ore": "2.00",
+                    "obbligatorio": false,
+                    "attivo": true,
+                    "id": 11
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa non trovata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Risorsa non trovata"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Dati in conflitto con un record esistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Dati in conflitto con un record esistente"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Assegnazioni"
+        ]
+      }
+    },
+    "/api/statistiche/academy": {
+      "get": {
+        "summary": "Statistiche",
+        "operationId": "statistiche_api_statistiche_academy_get",
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Categoria"
+            }
+          },
+          {
+            "name": "dipendenteId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dipendenteid"
+            }
+          },
+          {
+            "name": "mese",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mese"
+            }
+          },
+          {
+            "name": "dataDa",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Datada"
+            }
+          },
+          {
+            "name": "dataA",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataa"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Summary"
+                  },
+                  "title": "Response Statistiche Api Statistiche Academy Get"
+                },
+                "example": [
+                  {
+                    "mese": "2026-12",
+                    "categoria": "Laboratorio API",
+                    "numeroAssegnazioni": 1,
+                    "numeroCompletamenti": 1,
+                    "percentualeCompletamento": 100.0
+                  }
+                ]
+              }
+            }
+          },
+          "422": {
+            "description": "Valore mancante o non valido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Valore mancante o non valido"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sessione scaduta o non valida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Sessione scaduta o non valida"
+                }
+              }
+            },
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string",
+                  "example": "Bearer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Operazione non autorizzata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Operazione non autorizzata"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Errore interno del server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "detail": "Errore interno del server"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Statistiche"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": [
+          "Infrastruttura"
+        ],
+        "summary": "Stato del servizio",
+        "description": "Controllo pubblico del processo. Non interroga il database.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string",
+                    "const": "ok"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiError": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ApiError"
+      },
+      "AssignmentCreate": {
+        "properties": {
+          "corso_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Corso Id"
+          },
+          "dipendente_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Dipendente Id"
+          },
+          "data_assegnazione": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Assegnazione"
+          },
+          "data_scadenza": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Scadenza"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "corso_id",
+          "dipendente_id",
+          "data_assegnazione",
+          "data_scadenza"
+        ],
+        "title": "AssignmentCreate"
+      },
+      "AssignmentEdit": {
+        "properties": {
+          "corso_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Corso Id"
+          },
+          "dipendente_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Dipendente Id"
+          },
+          "data_assegnazione": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Assegnazione"
+          },
+          "data_scadenza": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Scadenza"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "corso_id",
+          "dipendente_id",
+          "data_assegnazione",
+          "data_scadenza"
+        ],
+        "title": "AssignmentEdit"
+      },
+      "AssignmentOut": {
+        "properties": {
+          "corso_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Corso Id"
+          },
+          "dipendente_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Dipendente Id"
+          },
+          "data_assegnazione": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Assegnazione"
+          },
+          "data_scadenza": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Scadenza"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "ASSEGNATO",
+              "COMPLETATO",
+              "SCADUTO",
+              "ANNULLATO"
+            ],
+            "title": "Stato"
+          },
+          "data_completamento": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Completamento"
+          },
+          "corso": {
+            "$ref": "#/components/schemas/CourseOut"
+          },
+          "dipendente": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "giorni": {
+            "type": "integer",
+            "title": "Giorni"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "corso_id",
+          "dipendente_id",
+          "data_assegnazione",
+          "data_scadenza",
+          "id",
+          "stato",
+          "data_completamento",
+          "corso",
+          "dipendente",
+          "giorni"
+        ],
+        "title": "AssignmentOut"
+      },
+      "CourseCreate": {
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Titolo"
+          },
+          "descrizione": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descrizione"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Categoria"
+          },
+          "durata_ore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Durata Ore"
+          },
+          "obbligatorio": {
+            "type": "boolean",
+            "title": "Obbligatorio",
+            "default": false
+          },
+          "attivo": {
+            "type": "boolean",
+            "title": "Attivo",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "titolo",
+          "categoria",
+          "durata_ore"
+        ],
+        "title": "CourseCreate"
+      },
+      "CourseEdit": {
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Titolo"
+          },
+          "descrizione": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descrizione"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Categoria"
+          },
+          "durata_ore": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Durata Ore"
+          },
+          "obbligatorio": {
+            "type": "boolean",
+            "title": "Obbligatorio"
+          },
+          "attivo": {
+            "type": "boolean",
+            "title": "Attivo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "titolo",
+          "categoria",
+          "durata_ore",
+          "obbligatorio",
+          "attivo"
+        ],
+        "title": "CourseEdit"
+      },
+      "CourseOut": {
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Titolo"
+          },
+          "descrizione": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descrizione"
+          },
+          "categoria": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Categoria"
+          },
+          "durata_ore": {
+            "type": "string",
+            "title": "Durata Ore"
+          },
+          "obbligatorio": {
+            "type": "boolean",
+            "title": "Obbligatorio",
+            "default": false
+          },
+          "attivo": {
+            "type": "boolean",
+            "title": "Attivo",
+            "default": true
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "titolo",
+          "categoria",
+          "durata_ore",
+          "id"
+        ],
+        "title": "CourseOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Login": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "Login"
+      },
+      "LoginResult": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type"
+          },
+          "expires_in": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expires In"
+          },
+          "user": {
+            "$ref": "#/components/schemas/Person"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "expires_in",
+          "user"
+        ],
+        "title": "LoginResult"
+      },
+      "Person": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "cognome": {
+            "type": "string",
+            "title": "Cognome"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "ruolo": {
+            "type": "string",
+            "enum": [
+              "DIPENDENTE",
+              "REFERENTE_ACADEMY"
+            ],
+            "title": "Ruolo"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "cognome",
+          "email",
+          "ruolo"
+        ],
+        "title": "Person"
+      },
+      "RefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshRequest"
+      },
+      "Register": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 8,
+            "format": "password",
+            "title": "Password",
+            "description": "Da 8 a 512 caratteri, almeno una lettera maiuscola e almeno un numero o un carattere speciale (punteggiatura o simbolo).",
+            "writeOnly": true
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "cognome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Cognome"
+          },
+          "ruolo": {
+            "type": "string",
+            "enum": [
+              "DIPENDENTE",
+              "REFERENTE_ACADEMY"
+            ],
+            "title": "Ruolo",
+            "default": "DIPENDENTE"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "nome",
+          "cognome"
+        ],
+        "title": "Register"
+      },
+      "Signup": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 255,
+            "format": "email",
+            "title": "Email"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 8,
+            "format": "password",
+            "title": "Password",
+            "description": "Da 8 a 512 caratteri, almeno una lettera maiuscola e almeno un numero o un carattere speciale (punteggiatura o simbolo).",
+            "writeOnly": true
+          },
+          "nome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Nome"
+          },
+          "cognome": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Cognome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "password",
+          "nome",
+          "cognome"
+        ],
+        "title": "Signup"
+      },
+      "Summary": {
+        "properties": {
+          "mese": {
+            "type": "string",
+            "title": "Mese"
+          },
+          "categoria": {
+            "type": "string",
+            "title": "Categoria"
+          },
+          "numeroAssegnazioni": {
+            "type": "integer",
+            "title": "Numeroassegnazioni"
+          },
+          "numeroCompletamenti": {
+            "type": "integer",
+            "title": "Numerocompletamenti"
+          },
+          "percentualeCompletamento": {
+            "type": "number",
+            "title": "Percentualecompletamento"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mese",
+          "categoria",
+          "numeroAssegnazioni",
+          "numeroCompletamenti",
+          "percentualeCompletamento"
+        ],
+        "title": "Summary"
+      },
+      "TokenPair": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type"
+          },
+          "expires_in": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Expires In"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "expires_in"
+        ],
+        "title": "TokenPair"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  }
+}

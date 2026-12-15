@@ -1,0 +1,11 @@
+fastapi>=0.120,<1
+uvicorn
+sqlalchemy>=2,<2.1
+psycopg[binary]>=3.2
+alembic
+pyjwt
+argon2-cffi
+pydantic[email]>=2
+python-dotenv
+pytest
+httpx<0.29

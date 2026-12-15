@@ -1,0 +1,1 @@
+"""Regole e operazioni applicative."""

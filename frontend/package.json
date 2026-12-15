@@ -1,0 +1,28 @@
+{
+  "name": "academy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --strictPort --configLoader runner",
+    "build": "tsc --noEmit && vite build --configLoader runner",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.10.0",
+    "lucide-react": "^0.562.0",
+    "recharts": "^3.5.0",
+    "react-is": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5",
+    "vite": "^7",
+    "typescript": "^5.9",
+    "tailwindcss": "^4",
+    "@tailwindcss/vite": "^4",
+    "@playwright/test": "^1.56"
+  }
+}
